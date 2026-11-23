@@ -463,9 +463,9 @@ models:
       - name: lon
         data_tests: [not_null]
 
-  - name: dim_eu_ports
+  - name: dim_destination_ports
     description: >
-      EU seaports that are destinations (`seed_eu_ports`), at their UN/LOCODE coordinates or, where
+      Destination seaports (`seed_destination_ports`), at their UN/LOCODE coordinates or, where
       the list has none, at the matching GeoNames city.
     columns:
       - name: locode

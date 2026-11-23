@@ -264,12 +264,12 @@ class UnlocodeConfig(ConfigModel):
     """UNECE's `latest` release of the UN/LOCODE code list, a zip of CSV files."""
 
 
-class EuPortsConfig(ConfigModel):
+class DestinationPortsConfig(ConfigModel):
     ports: list[str]
-    """UN/LOCODEs of the EU seaports that are destinations."""
+    """UN/LOCODEs of the seaports that are destinations."""
 
     @model_validator(mode="after")
-    def _locodes(self) -> "EuPortsConfig":
+    def _locodes(self) -> "DestinationPortsConfig":
         bad = [code for code in self.ports if not re.fullmatch(r"[A-Z]{2}[A-Z2-9]{3}", code)]
         if bad or not self.ports or len(set(self.ports)) != len(self.ports):
             raise ValueError(f"ports must be distinct 5-character UN/LOCODEs: {bad or self.ports}")
@@ -442,8 +442,8 @@ def eu_reporters_config() -> EuReportersConfig:
 
 
 @cache
-def eu_ports_config() -> EuPortsConfig:
-    return EuPortsConfig.model_validate(_load_yaml(CONFIG_DIR / "eu_ports.yaml"))
+def destination_ports_config() -> DestinationPortsConfig:
+    return DestinationPortsConfig.model_validate(_load_yaml(CONFIG_DIR / "destination_ports.yaml"))
 
 
 @cache

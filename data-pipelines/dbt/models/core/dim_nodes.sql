@@ -111,7 +111,7 @@ nodes as (
         lon,
         null,
         location_method
-    from {{ ref('dim_eu_ports') }}
+    from {{ ref('dim_destination_ports') }}
 
     union all
 

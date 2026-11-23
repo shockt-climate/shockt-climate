@@ -1,8 +1,9 @@
-"""EU seaports from the UN/LOCODE code list, for the route calculator's destinations.
+"""Destination seaports from the UN/LOCODE code list, for the route calculator.
 
 The code list is a zip of CSV files with one row per location: country, 3-character location code,
 name, function digits (`1` in the first position is a port) and coordinates as `DDMMN DDDMME`. The
-seed holds the ports named in config/eu_ports.yaml, with the list's coordinates where it has them.
+seed holds the ports named in config/destination_ports.yaml, with the list's coordinates where it
+has them.
 """
 
 import csv
@@ -21,7 +22,7 @@ _CODE_LIST_FILE = re.compile(r"CodeListPart\d+\.csv$")
 
 
 class UnlocodeError(Exception):
-    """The code list didn't parse, or a configured port isn't an EU port in it."""
+    """The code list didn't parse, or a configured port isn't in it."""
 
 
 @dataclass(frozen=True)
@@ -62,18 +63,14 @@ def code_list_rows(archive: bytes) -> list[list[str]]:
     return rows
 
 
-def select_ports(
-    rows: Iterable[Sequence[str]], locodes: Sequence[str], eu_iso2: Sequence[str]
-) -> list[EuPort]:
-    """The configured ports, in config order. Each must be an EU port (function `1`) in the list."""
-    by_locode = {
-        row[1] + row[2]: row for row in rows if len(row) == 12 and row[1] in eu_iso2 and row[2]
-    }
+def select_ports(rows: Iterable[Sequence[str]], locodes: Sequence[str]) -> list[EuPort]:
+    """The configured ports, in config order. Each must be a port (function `1`) in the list."""
+    by_locode = {row[1] + row[2]: row for row in rows if len(row) == 12 and row[2]}
     ports = []
     for locode in locodes:
         row = by_locode.get(locode)
         if row is None or not row[6].startswith("1"):
-            raise UnlocodeError(f"{locode} is not an EU port in the UN/LOCODE code list")
+            raise UnlocodeError(f"{locode} is not a port in the UN/LOCODE code list")
         country = pycountry.countries.get(alpha_2=row[1])
         if country is None:
             raise UnlocodeError(f"ISO 3166 has no country {row[1]}")

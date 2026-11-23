@@ -24,10 +24,10 @@ seeds:
       - name: iso3
         data_tests: [not_null]
 
-  - name: seed_eu_ports
+  - name: seed_destination_ports
     description: >
-      EU seaports that are destinations, from the UN/LOCODE code list (`shockt ref unlocode`),
-      chosen in `config/eu_ports.yaml`. Coordinates are blank where the list has none.
+      Destination seaports from the UN/LOCODE code list (`shockt ref unlocode`),
+      chosen in `config/destination_ports.yaml`. Coordinates are blank where the list has none.
     columns:
       - name: locode
         data_tests: [unique, not_null]

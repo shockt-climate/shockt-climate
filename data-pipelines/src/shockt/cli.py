@@ -13,7 +13,7 @@ import typer
 from shockt import dbt, http, manifest
 from shockt.archive import NeonArchive, object_key
 from shockt.config import (
-    eu_ports_config,
+    destination_ports_config,
     eu_reporters_config,
     hs_codes_config,
     origins_config,
@@ -987,7 +987,7 @@ def ref_census_schedules() -> None:
 
 @ref_app.command("unlocode")
 def ref_unlocode() -> None:
-    """Download and archive UN/LOCODE; write seed_eu_ports.csv from config/eu_ports.yaml."""
+    """Download and archive UN/LOCODE; write seed_destination_ports.csv."""
     url = sources_config().unlocode.url
     archive = NeonArchive(get_settings())
     fetched = date.today().isoformat()
@@ -996,14 +996,16 @@ def ref_unlocode() -> None:
     key = object_key("reference_unlocode", fetched, url.rsplit("/", 1)[-1])
     archive.put(key, body, "application/zip")
     typer.echo(f"{len(body):,} bytes archived at {key}")
-    ports = unlocode.select_ports(
-        unlocode.code_list_rows(body), eu_ports_config().ports, eu_reporters_config().reporters
-    )
+    ports = unlocode.select_ports(unlocode.code_list_rows(body), destination_ports_config().ports)
     unlocode.write_seed(
-        ports, SEEDS_DIR / "seed_eu_ports.csv", f"UN/LOCODE latest release, fetched {fetched}"
+        ports,
+        SEEDS_DIR / "seed_destination_ports.csv",
+        f"UN/LOCODE latest release, fetched {fetched}",
     )
     unplaced = [p.locode for p in ports if p.lat is None]
-    typer.echo(f"seed_eu_ports.csv: {len(ports)} ports; placed by GeoNames in dbt: {unplaced}")
+    typer.echo(
+        f"seed_destination_ports.csv: {len(ports)} ports; placed by GeoNames in dbt: {unplaced}"
+    )
 
 
 @app.command()

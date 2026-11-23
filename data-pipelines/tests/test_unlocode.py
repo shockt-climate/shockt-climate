@@ -3,10 +3,8 @@ import zipfile
 
 import pytest
 
-from shockt.config import EuPortsConfig
+from shockt.config import DestinationPortsConfig
 from shockt.reference import unlocode
-
-EU = ["NL", "DE", "ES"]
 
 
 def row(iso2: str, loc: str, name: str, function: str, coordinates: str) -> list[str]:
@@ -19,6 +17,7 @@ ROWS = [
     row("DE", "HAM", "Hamburg", "1-------", "5331N 00956E"),
     row("NL", "UTC", "Utrecht", "--3-----", "5205N 00507E"),
     row("US", "NYC", "New York", "12345---", "4042N 07400W"),
+    row("GB", "FXT", "Felixstowe", "1-------", "5157N 00117E"),
 ]
 
 
@@ -40,17 +39,25 @@ def test_parse_coordinates_rejects_an_unreadable_value() -> None:
 
 
 def test_select_ports_keeps_config_order_and_leaves_missing_coordinates_blank() -> None:
-    ports = unlocode.select_ports(ROWS, ["ESVLC", "NLRTM"], EU)
+    ports = unlocode.select_ports(ROWS, ["ESVLC", "NLRTM"])
 
     assert [p.locode for p in ports] == ["ESVLC", "NLRTM"]
     assert (ports[0].iso3, ports[0].lat, ports[0].lon) == ("ESP", None, None)
     assert ports[1].lat == pytest.approx(51.9167, abs=1e-4)
 
 
-@pytest.mark.parametrize("locode", ["NLUTC", "USNYC", "NLXXX"])
-def test_select_ports_rejects_a_code_that_is_not_an_eu_port(locode: str) -> None:
+def test_select_ports_accepts_non_eu_ports() -> None:
+    ports = unlocode.select_ports(ROWS, ["GBFXT"])
+
+    assert len(ports) == 1
+    assert ports[0].locode == "GBFXT"
+    assert ports[0].iso3 == "GBR"
+
+
+@pytest.mark.parametrize("locode", ["NLUTC", "NLXXX"])
+def test_select_ports_rejects_a_code_that_is_not_a_port(locode: str) -> None:
     with pytest.raises(unlocode.UnlocodeError, match=locode):
-        unlocode.select_ports(ROWS, [locode], EU)
+        unlocode.select_ports(ROWS, [locode])
 
 
 def test_code_list_rows_reads_every_part_in_the_zip() -> None:
@@ -65,15 +72,15 @@ def test_code_list_rows_reads_every_part_in_the_zip() -> None:
     assert [r[1] + r[2] for r in rows] == ["NLRTM", "DEHAM"]
 
 
-def test_eu_ports_config_rejects_a_malformed_or_repeated_locode() -> None:
+def test_destination_ports_config_rejects_a_malformed_or_repeated_locode() -> None:
     with pytest.raises(ValueError, match="UN/LOCODE"):
-        EuPortsConfig(ports=["NLRTM", "rotterdam"])
+        DestinationPortsConfig(ports=["NLRTM", "rotterdam"])
     with pytest.raises(ValueError, match="UN/LOCODE"):
-        EuPortsConfig(ports=["NLRTM", "NLRTM"])
+        DestinationPortsConfig(ports=["NLRTM", "NLRTM"])
 
 
 def test_write_seed_round_trips_the_selected_ports(tmp_path) -> None:
-    ports = unlocode.select_ports(ROWS, ["NLRTM", "ESVLC"], EU)
+    ports = unlocode.select_ports(ROWS, ["NLRTM", "ESVLC"])
     path = tmp_path / "seed.csv"
 
     unlocode.write_seed(ports, path, "test")
