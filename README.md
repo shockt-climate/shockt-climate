@@ -26,6 +26,25 @@ The case studies measure how shipping patterns changed during each shock. The ca
 | Directory | Contents |
 |---|---|
 | [`data-pipelines/`](data-pipelines/) | Ingestion pipelines and dbt models for the `raw` and `core` database layers (Python) |
-| [`docs/plans/`](docs/plans/) | Technical designs, starting with the [data ingestion pipelines](docs/plans/data-ingestion-pipelines.md) |
+| [`engine/`](engine/) | Emissions engine: pure functions, no database (Python) |
+| [`analysis/`](analysis/) | Case notebooks and the reader that loads `core` (Python, Jupyter) |
+| [`inputs/`](inputs/) | Analytical inputs: shock windows, causal labels, evidence (YAML) |
+| [`app/api/`](app/api/) | FastAPI backend for the route calculator (Python) |
+| [`app/web/`](app/web/) | Route calculator front end (React, TypeScript) |
+| [`docs/plans/`](docs/plans/) | Technical designs |
 
-The engine, analysis notebooks, analytical inputs, case-study write-ups and the React/TypeScript app will each get their own directory as the work starts.
+## Running locally
+
+**API server** (needs a `.env` with `DATABASE_URL` in `app/api/`):
+
+```bash
+cd app/api && uv run uvicorn shockt_api.main:app --reload
+```
+
+**Web app:**
+
+```bash
+cd app/web && npm run dev
+```
+
+The Vite dev server proxies `/api` requests to `localhost:8000`, so start the API first if you need backend data.

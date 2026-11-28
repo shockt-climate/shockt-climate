@@ -145,3 +145,29 @@ class PathResponse(BaseModel):
     passages: list[str]
     closed: list[str]
     source: str
+
+
+# ---------------------------------------------------------------------------
+# Parse-query (free-form text → route parameters)
+# ---------------------------------------------------------------------------
+
+
+class ParseQueryRequest(BaseModel):
+    text: str
+
+
+class FieldResult(BaseModel):
+    value: str
+    confidence: Literal["high", "medium", "low"]
+    matched_text: str
+
+
+class ParseQueryResponse(BaseModel):
+    origin: FieldResult | None = None
+    destination: FieldResult | None = None
+    scenario: FieldResult | None = None
+    cargo_t: float | None = None
+    modes: list[str] | None = None
+    inland_mode: FieldResult | None = None
+    hs6: FieldResult | None = None
+    complete: bool

@@ -316,6 +316,13 @@ def list_countries(conn: psycopg.Connection[tuple]) -> list[dict[str, object]]:
     return result
 
 
+def load_country_names(database_url: str) -> dict[str, str]:
+    """Load {iso3: country_name} from dim_country."""
+    with psycopg.connect(database_url, row_factory=tuple_row) as conn:
+        rows = conn.execute("select iso3, cty_name from core.dim_country").fetchall()
+    return {r[0]: r[1] for r in rows if r[1]}
+
+
 def commodity_context(conn: psycopg.Connection[tuple], hs6: str) -> dict[str, object] | None:
     """HS code description and top arrival ports by tonnage."""
     desc_row = conn.execute(

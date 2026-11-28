@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "api": "set -a && . ../../data-pipelines/.env && set +a && DATABASE_URL=\"$DBT_DATABASE_URL\" && export DATABASE_URL && cd ../api && uv run uvicorn shockt_api.main:app --reload",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",

@@ -135,6 +135,25 @@ export const CountryResult = Schema.Struct({
 });
 export type CountryResult = typeof CountryResult.Type;
 
+export const ParseQueryFieldResult = Schema.Struct({
+  value: Schema.NonEmptyString,
+  confidence: Schema.Literal("high", "medium", "low"),
+  matched_text: Schema.NonEmptyString,
+});
+export type ParseQueryFieldResult = typeof ParseQueryFieldResult.Type;
+
+export const ParseQueryResponse = Schema.Struct({
+  origin: Schema.NullOr(ParseQueryFieldResult),
+  destination: Schema.NullOr(ParseQueryFieldResult),
+  scenario: Schema.NullOr(ParseQueryFieldResult),
+  cargo_t: Schema.NullOr(Schema.Number),
+  modes: Schema.NullOr(Schema.Array(Schema.String)),
+  inland_mode: Schema.NullOr(ParseQueryFieldResult),
+  hs6: Schema.NullOr(ParseQueryFieldResult),
+  complete: Schema.Boolean,
+});
+export type ParseQueryResponse = typeof ParseQueryResponse.Type;
+
 export const PathResponse = Schema.Struct({
   from_node: Schema.NonEmptyString,
   to_node: Schema.NonEmptyString,

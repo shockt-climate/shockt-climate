@@ -4,12 +4,14 @@ import type {
   PathResponse,
   RoutesResponse,
   CountryResult,
+  ParseQueryResponse,
 } from "./schemas";
 import {
   NodeResult as NodeResultSchema,
   RoutesResponse as RoutesResponseSchema,
   CountryResult as CountryResultSchema,
   PathResponse as PathResponseSchema,
+  ParseQueryResponse as ParseQueryResponseSchema,
 } from "./schemas";
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? "/api";
@@ -84,6 +86,26 @@ export async function searchNodes(
 export async function fetchCountries(): Promise<readonly CountryResult[]> {
   const json = await fetchJson(`${BASE_URL}/countries`);
   return Schema.decodeUnknownSync(Schema.Array(CountryResultSchema))(json);
+}
+
+export async function parseQuery(
+  text: string,
+  signal?: AbortSignal
+): Promise<ParseQueryResponse> {
+  const response = await fetch(`${BASE_URL}/parse-query`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text }),
+    signal,
+  });
+  if (!response.ok) {
+    const errorText = await response.text().catch(() => "");
+    throw new Error(
+      `API ${response.status}: ${errorText.slice(0, 200) || response.statusText}`
+    );
+  }
+  const json = await response.json();
+  return Schema.decodeUnknownSync(ParseQueryResponseSchema)(json);
 }
 
 export async function fetchPath(
