@@ -1,0 +1,20 @@
+iata_code,airport_name,iso2,iso3,lat,lon,paired_locode,source
+AMS,Amsterdam Airport Schiphol,NL,NLD,52.3086,4.7639,NLRTM,ourairports
+BRU,Brussels Airport,BE,BEL,50.9014,4.4844,BEANR,ourairports
+HAM,Hamburg Helmut Schmidt Airport,DE,DEU,53.6304,9.9882,DEHAM,ourairports
+BRE,Bremen Airport,DE,DEU,53.0468,8.7893,DEBRV,ourairports
+CDG,Charles de Gaulle International Airport,FR,FRA,49.0090,2.5541,FRLEH,ourairports
+ATH,Athens Eleftherios Venizelos International Airport,GR,GRC,37.9364,23.9445,GRPIR,ourairports
+VLC,Valencia Airport,ES,ESP,39.4892,-0.4810,ESVLC,ourairports
+AGP,Málaga-Costa del Sol Airport,ES,ESP,36.6782,-4.5002,ESALG,ourairports
+MXP,Milan Malpensa International Airport,IT,ITA,45.6306,8.7281,ITGOA,ourairports
+MRS,Marseille Provence Airport,FR,FRA,43.4381,5.2125,FRMRS,ourairports
+MLA,Malta International Airport,MT,MLT,35.8459,14.4915,MTMAR,ourairports
+VCE,Venice Marco Polo Airport,IT,ITA,45.5053,12.3519,ITTRS,ourairports
+LJU,Ljubljana Jože Pučnik Airport,SI,SVN,46.2237,14.4576,SIKOP,ourairports
+GDN,Gdańsk Lech Wałęsa Airport,PL,POL,54.3776,18.4662,PLGDN,ourairports
+GOT,Göteborg Landvetter Airport,SE,SWE,57.6628,12.2798,SEGOT,ourairports
+OTP,Bucharest Henri Coandă International Airport,RO,ROU,44.5718,26.1033,ROCND,ourairports
+OPO,Francisco de Sá Carneiro Airport,PT,PRT,41.2481,-8.6814,PTLEI,ourairports
+STN,London Stansted Airport,GB,GBR,51.8850,0.2350,GBFXT,ourairports
+LHR,London Heathrow Airport,GB,GBR,51.4707,-0.4599,GBSOU,ourairports

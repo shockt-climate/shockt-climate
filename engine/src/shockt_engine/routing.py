@@ -438,42 +438,74 @@ def enumerate_port_routes(
     factor_choices: LegFactors,
     options: RouteOptions | None = None,
     origin_node: str | None = None,
+    airport_for_port: Mapping[str, str] | None = None,
 ) -> list[Route]:
-    """Enumerate the vessel routes from an origin country's departure ports to the `eu_seaport`
-    node `destination_port`, one sea leg each. The route ends at the port: there is no inland leg,
-    and no other mode or feeder hub is modelled."""
+    """Enumerate vessel and air routes from an origin country to the `eu_seaport` node
+    `destination_port`. Vessel routes are one sea leg each; air routes are one air leg to the
+    paired `eu_airport` (from `airport_for_port`). No inland leg is modelled."""
     if options is None:
         options = RouteOptions()
-    if options.modes is not None and "vessel" not in options.modes:
-        return []
     destination = nodes.get(destination_port)
     if destination is None or destination.kind != "eu_seaport":
         return []
 
-    ocean_factor = _resolve_factor(
-        list(factors), "ocean", factor_choices, options.vehicle_overrides
-    )
+    active_modes = options.modes
+    factor_rows = list(factors)
     routes: list[Route] = []
-    for dep, node in nodes.items():
-        if node.kind != "departure_port" or node.iso3 != origin_country:
-            continue
-        if origin_node and dep != origin_node:
-            continue
-        sea_edge = distances.sea.get((dep, destination_port), {}).get(options.scenario)
-        if sea_edge is None:
-            continue
-        leg = RouteLeg(
-            name=f"{node.name} → {destination.name}",
-            from_node=dep,
-            to_node=destination_port,
-            network="sea",
-            factor_mode="ocean",
-            km=sea_edge.km,
-            duration_h=sea_edge.km / SEA_SPEED_KMH,
-            factor=ocean_factor,
-            passages=sea_edge.passages,
+
+    if active_modes is None or "vessel" in active_modes:
+        ocean_factor = _resolve_factor(
+            factor_rows, "ocean", factor_choices, options.vehicle_overrides
         )
-        routes.append(_build_route("vessel", [leg], options.scenario))
+        for dep, node in nodes.items():
+            if node.kind != "departure_port" or node.iso3 != origin_country:
+                continue
+            if origin_node and dep != origin_node:
+                continue
+            sea_edge = distances.sea.get((dep, destination_port), {}).get(options.scenario)
+            if sea_edge is None:
+                continue
+            leg = RouteLeg(
+                name=f"{node.name} → {destination.name}",
+                from_node=dep,
+                to_node=destination_port,
+                network="sea",
+                factor_mode="ocean",
+                km=sea_edge.km,
+                duration_h=sea_edge.km / SEA_SPEED_KMH,
+                factor=ocean_factor,
+                passages=sea_edge.passages,
+            )
+            routes.append(_build_route("vessel", [leg], options.scenario))
+
+    if active_modes is None or "air" in active_modes:
+        airport_id = (airport_for_port or {}).get(destination_port)
+        if airport_id and airport_id in nodes:
+            air_factor = _resolve_factor(
+                factor_rows, "air", factor_choices, options.vehicle_overrides
+            )
+            airport_node = nodes[airport_id]
+            for dep, node in nodes.items():
+                if node.kind != "departure_airport" or node.iso3 != origin_country:
+                    continue
+                if origin_node and dep != origin_node:
+                    continue
+                air_edge = distances.air.get((dep, airport_id))
+                if air_edge is None:
+                    continue
+                leg = RouteLeg(
+                    name=f"{node.name} → {airport_node.name}",
+                    from_node=dep,
+                    to_node=airport_id,
+                    network="air",
+                    factor_mode="air",
+                    km=air_edge.km,
+                    duration_h=air_edge.km / AIR_SPEED_KMH,
+                    factor=air_factor,
+                    passages=(),
+                )
+                routes.append(_build_route("air", [leg], options.scenario))
+
     routes.sort(key=lambda r: r.total_wtw_kg_co2e_per_t)
     return routes
 

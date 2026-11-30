@@ -29,6 +29,7 @@ from shockt.reference import (
     census_schedules,
     config_seeds,
     country_names,
+    destination_airports,
     node_pairs,
     rail_distances,
     road_distances,
@@ -1008,6 +1009,19 @@ def ref_unlocode() -> None:
     )
 
 
+@ref_app.command("destination-airports")
+def ref_destination_airports() -> None:
+    """Write seed_destination_airports.csv from OurAirports data in core."""
+    config = destination_ports_config()
+    if not config.airports:
+        typer.echo("No airports configured in destination_ports.yaml; nothing to write.")
+        return
+    with node_pairs.connect_core(get_settings()) as conn:
+        airports = destination_airports.select_airports(conn, config.airports)
+    destination_airports.write_seed(airports, SEEDS_DIR / "seed_destination_airports.csv")
+    typer.echo(f"seed_destination_airports.csv: {len(airports)} airports")
+
+
 @app.command()
 def build() -> None:
     """Install dbt packages, then seed, build and test the core schema."""
@@ -1119,14 +1133,16 @@ def ref_sea_distances() -> None:
 
 @ref_app.command("air-distances")
 def ref_air_distances() -> None:
-    """Write seed_air_distances.csv: geodesic distances from departure airports to air gateways."""
+    """Write seed_air_distances.csv: geodesic distances from departure airports to air gateways
+    and EU destination airports."""
     with node_pairs.connect_core(get_settings()) as conn:
         pairs = node_pairs.shared_origin_pairs(
             conn, ["departure_airport"], ["air"], ["air_gateway"], ["air"]
         )
-    rows = air_distances.measure(pairs)
+        eu_pairs = node_pairs.eu_airport_pairs(conn)
+    rows = air_distances.measure([*pairs, *eu_pairs])
     air_distances.write_seed(rows, SEEDS_DIR / "seed_air_distances.csv")
-    typer.echo(f"seed_air_distances.csv: {len(rows):,} airport pairs")
+    typer.echo(f"seed_air_distances.csv: {len(pairs):,} US and {len(eu_pairs):,} EU airport pairs")
 
 
 def _truck_pairs(conn: psycopg.Connection) -> tuple[list[node_pairs.NodePair], ...]:

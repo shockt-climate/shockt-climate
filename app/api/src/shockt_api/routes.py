@@ -258,6 +258,7 @@ def get_routes(
                 factor_choices=_factor_choices,
                 options=scenario_options,
                 origin_node=origin_node,
+                airport_for_port=data.airport_for_port,
             )
         return enumerate_routes(
             origin_country=origin_country,

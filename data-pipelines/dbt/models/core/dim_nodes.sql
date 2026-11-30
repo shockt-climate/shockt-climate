@@ -1,9 +1,9 @@
 /*
 Every place a leg starts or ends, one row per node, from the location models: departure ports and
 airports in the origin countries, US arrival seaports, air gateways and border crossings, the
-Mexican plants crossings' legs start at, US destination states, and the EU seaports that are
-destinations. `node_id` is the kind and the
-key in the source it came from. Only nodes with coordinates are kept.
+Mexican plants crossings' legs start at, US destination states, EU destination seaports, and EU
+destination airports. `node_id` is the kind and the key in the source it came from. Only nodes
+with coordinates are kept.
 */
 with vessel_ports as (
     select distinct port_code
@@ -112,6 +112,19 @@ nodes as (
         null,
         location_method
     from {{ ref('dim_destination_ports') }}
+
+    union all
+
+    select
+        'eu_airport',
+        iata_code,
+        airport_name,
+        iso3,
+        lat,
+        lon,
+        null,
+        'ourairports'
+    from {{ ref('dim_destination_airports') }}
 
     union all
 

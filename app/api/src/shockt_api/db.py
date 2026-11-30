@@ -4,7 +4,7 @@ Connects as shockt_app (read-only on core). On startup the API loads distances, 
 into memory — they total ~35K rows and change only when the offline pipeline runs.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import psycopg
 from psycopg.rows import tuple_row
@@ -26,6 +26,8 @@ class CachedData:
     node_voyages: dict[str, int]
     distance_sources: dict[str, str]
     """The source label of each network's distances (`sea`, `air`, `road`, `rail`)."""
+    airport_for_port: dict[str, str] = field(default_factory=dict)
+    """eu_seaport node_id → eu_airport node_id, for air routes to EU destinations."""
 
 
 _SOURCE_TABLES = {
@@ -174,6 +176,23 @@ def _load_node_voyages(
     return {r[0]: int(r[1]) for r in rows}
 
 
+def _load_airport_for_port(conn: psycopg.Connection[tuple]) -> dict[str, str]:
+    """eu_seaport node_id → eu_airport node_id, from dim_destination_airports.
+
+    Returns an empty mapping when the table hasn't been built yet — the dbt model is new and may
+    not exist in databases that haven't re-run the pipeline.
+    """
+    try:
+        rows = conn.execute(
+            "select 'eu_seaport:' || paired_locode, 'eu_airport:' || iata_code "
+            "from core.dim_destination_airports"
+        ).fetchall()
+    except psycopg.errors.UndefinedTable:
+        conn.rollback()
+        return {}
+    return {r[0]: r[1] for r in rows}
+
+
 def load_cached_data(database_url: str) -> CachedData:
     """Connect to the database and load all data the calculator needs."""
     with psycopg.connect(database_url, row_factory=tuple_row) as conn:
@@ -187,6 +206,7 @@ def load_cached_data(database_url: str) -> CachedData:
         crossing_plants = _load_crossing_plants(conn)
         node_voyages = _load_node_voyages(conn)
         distance_sources = _load_distance_sources(conn)
+        airport_for_port = _load_airport_for_port(conn)
 
     return CachedData(
         nodes=nodes,
@@ -195,6 +215,7 @@ def load_cached_data(database_url: str) -> CachedData:
         crossing_plants=crossing_plants,
         node_voyages=node_voyages,
         distance_sources=distance_sources,
+        airport_for_port=airport_for_port,
     )
 
 

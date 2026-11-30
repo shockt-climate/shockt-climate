@@ -2,6 +2,10 @@
 # writes each one's name and coordinates from the UN/LOCODE code list into
 # dbt/seeds/seed_destination_ports.csv, and fails if a code isn't a port in the list. A port
 # without coordinates in the list is placed by GeoNames city in dbt (`dim_destination_ports`).
+#
+# `airports` pairs each seaport with its nearest major cargo airport (IATA code), so the route
+# calculator can compare air freight to the same metro area. `shockt ref unlocode` writes these
+# into dbt/seeds/seed_destination_airports.csv from the OurAirports archive.
 ports:
   # Northwest Europe
   - NLRTM  # Rotterdam
@@ -29,3 +33,25 @@ ports:
   # UK
   - GBFXT  # Felixstowe
   - GBSOU  # Southampton
+
+# Nearest major cargo airport for each seaport, by IATA code.
+airports:
+  NLRTM: AMS  # Amsterdam Schiphol
+  BEANR: BRU  # Brussels
+  DEHAM: HAM  # Hamburg
+  DEBRV: BRE  # Bremen
+  FRLEH: CDG  # Paris Charles de Gaulle
+  GRPIR: ATH  # Athens
+  ESVLC: VLC  # Valencia
+  ESALG: AGP  # Málaga
+  ITGOA: MXP  # Milan Malpensa
+  FRMRS: MRS  # Marseille Provence
+  MTMAR: MLA  # Malta
+  ITTRS: VCE  # Venice Marco Polo
+  SIKOP: LJU  # Ljubljana
+  PLGDN: GDN  # Gdansk
+  SEGOT: GOT  # Gothenburg Landvetter
+  ROCND: OTP  # Bucharest Henri Coandă
+  PTLEI: OPO  # Porto
+  GBFXT: STN  # London Stansted
+  GBSOU: LHR  # London Heathrow

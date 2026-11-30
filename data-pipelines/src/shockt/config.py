@@ -267,12 +267,22 @@ class UnlocodeConfig(ConfigModel):
 class DestinationPortsConfig(ConfigModel):
     ports: list[str]
     """UN/LOCODEs of the seaports that are destinations."""
+    airports: dict[str, str] = {}
+    """Seaport LOCODE → nearest cargo airport IATA code, for air routes to the same metro area."""
 
     @model_validator(mode="after")
     def _locodes(self) -> "DestinationPortsConfig":
         bad = [code for code in self.ports if not re.fullmatch(r"[A-Z]{2}[A-Z2-9]{3}", code)]
         if bad or not self.ports or len(set(self.ports)) != len(self.ports):
             raise ValueError(f"ports must be distinct 5-character UN/LOCODEs: {bad or self.ports}")
+        bad_keys = [k for k in self.airports if k not in self.ports]
+        if bad_keys:
+            raise ValueError(f"airport keys must be in ports: {bad_keys}")
+        bad_iata = [v for v in self.airports.values() if not re.fullmatch(r"[A-Z]{3}", v)]
+        if bad_iata:
+            raise ValueError(f"airport values must be 3-letter IATA codes: {bad_iata}")
+        if len(set(self.airports.values())) != len(self.airports):
+            raise ValueError("airport IATA codes must be distinct")
         return self
 
 

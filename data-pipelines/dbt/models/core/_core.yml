@@ -475,10 +475,29 @@ models:
       - name: lon
         data_tests: [not_null]
 
+  - name: dim_destination_airports
+    description: >
+      Destination airports paired with destination seaports (`seed_destination_airports`), at their
+      OurAirports coordinates, for air routes to EU/UK destinations.
+    columns:
+      - name: iata_code
+        data_tests: [unique, not_null]
+      - name: paired_locode
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_destination_ports')
+                field: locode
+      - name: lat
+        data_tests: [not_null]
+      - name: lon
+        data_tests: [not_null]
+
   - name: dim_nodes
     description: >
       Every place a leg starts or ends: departure ports and airports, US arrival seaports, air
-      gateways and border crossings, Mexican plants, US destination states and EU seaports.
+      gateways and border crossings, Mexican plants, US destination states, EU seaports and EU airports.
       `node_id` is the kind and the key in the source it came from.
     columns:
       - name: node_id
@@ -488,7 +507,7 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: ["departure_port", "departure_airport", "arrival_seaport", "air_gateway", "border_crossing", "mexico_plant", "destination_state", "eu_seaport"]
+                values: ["departure_port", "departure_airport", "arrival_seaport", "air_gateway", "border_crossing", "mexico_plant", "destination_state", "eu_seaport", "eu_airport"]
       - name: lat
         data_tests: [not_null]
       - name: lon

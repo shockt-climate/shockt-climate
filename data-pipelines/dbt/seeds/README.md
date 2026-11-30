@@ -10,8 +10,9 @@ input (the config file or the upstream source) and rerun the command.
 | `seed_census_ports.csv` | `shockt ref census-schedules` | Census Schedule D (archived) |
 | `seed_country_names.csv` | `shockt ref country-names` | ISO 3166 via `pycountry`, `seed_census_countries.csv`, `config/sources.yaml` overrides |
 | `seed_destination_ports.csv` | `shockt ref unlocode` | UN/LOCODE code list (archived), the ports in `config/destination_ports.yaml` |
+| `seed_destination_airports.csv` | `shockt ref destination-airports` | OurAirports (in `core`), the airports in `config/destination_ports.yaml` |
 | `seed_sea_distances.csv` | `shockt ref sea-distances` | `searoute`, between the departure ports and the US arrival seaports and destination seaports in `core`, for each scenario in `config/sources.yaml` |
-| `seed_air_distances.csv` | `shockt ref air-distances` | Geodesic distances (`geographiclib`) between the departure airports and air gateways in `core` |
+| `seed_air_distances.csv` | `shockt ref air-distances` | Geodesic distances (`geographiclib`) between the departure airports and air gateways and destination airports in `core` |
 | `seed_road_distances.csv` | `shockt ref road-distances` | openrouteservice heavy-vehicle matrix responses (archived), for the truck legs in `core` |
 | `seed_rail_distances.csv` | `shockt ref rail-distances` | BTS North American Rail Network (archived), shortest track for the rail legs in `core` |
 

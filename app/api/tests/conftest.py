@@ -162,6 +162,18 @@ def _seed_schema(conn: psycopg.Connection[tuple]) -> None:
         )
     """)
 
+    conn.execute("""
+        create table core.dim_destination_airports (
+            iata_code text primary key,
+            airport_name text,
+            iso2 text,
+            iso3 text,
+            lat numeric,
+            lon numeric,
+            paired_locode text
+        )
+    """)
+
     conn.commit()
 
 

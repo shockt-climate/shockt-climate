@@ -32,6 +32,21 @@ seeds:
       - name: locode
         data_tests: [unique, not_null]
 
+  - name: seed_destination_airports
+    description: >
+      Destination airports paired with destination seaports, from OurAirports
+      (`shockt ref destination-airports`), chosen in `config/destination_ports.yaml`.
+    columns:
+      - name: iata_code
+        data_tests: [unique, not_null]
+      - name: paired_locode
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('seed_destination_ports')
+                field: locode
+
   - name: seed_sea_distances
     description: searoute distances from departure ports to arrival seaports and EU seaports, per scenario (`shockt ref sea-distances`).
     data_tests:
