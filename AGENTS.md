@@ -122,6 +122,7 @@ When guidance conflicts, higher sources win:
 - [Data Ingestion Pipelines](./docs/plans/data-ingestion-pipelines.md): the design for `raw` and `core`
 - [Core Schema](./docs/core-schema.md): every `core` table and column, as entity-relationship diagrams
 - [Cost Calculator](./docs/plans/cost-calculator.md): a future plan for freight cost, not in the MVP
+- [Freight Rate Sources](./docs/plans/freight-rate-sources.md): spike on free freight rate data sources (WCI, BTS, UNCTAD) and a 3-layer cost model for route pricing
 - [Case 1 Analysis](./docs/plans/case-1-analysis.md): the first Case 1 notebook, engine functions and input files
 - [Case 2 Analysis](./docs/plans/case-2-analysis.md): the Panama and Red Sea notebook, its shock-dating rule and new engine functions
 - [Refrigeration Analysis](./docs/plans/refrigeration-analysis.md): refrigerator component imports under 2025 tariffs
