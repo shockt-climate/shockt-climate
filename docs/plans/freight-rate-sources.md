@@ -26,6 +26,8 @@ The [Drewry WCI](https://www.drewry.co.uk/WCI) publishes 8 port-to-port containe
 
 **Coverage for our routes:** Shanghai→Rotterdam proxies all NW Europe / Baltic / Atlantic destination ports; Shanghai→Genoa proxies all Med / Adriatic / Black Sea ports. The 4 headhaul + 4 backhaul routes cover the highest-volume corridors.
 
+**Temporal grain:** Weekly (Drewry publishes Thursdays). Free tier is latest-only — no historical endpoint. To build a time series, fetch weekly; each ingest becomes a snapshot in `raw`.
+
 **Limitation:** Shanghai origin only. Free tier is latest-only, no historical depth.
 
 ### 1.2 BTS container freight rates
@@ -38,6 +40,8 @@ The Bureau of Transportation Statistics hosts a CSV on [data.gov](https://data.t
 - Shanghai → Los Angeles (eastbound), $1,730–$11,730/FEU
 - Los Angeles → Shanghai (westbound), $647–$1,710/FEU
 - Chicago → Shanghai (westbound), $1,154–$2,860/FEU
+
+**Temporal grain:** Monthly, Jan 2019 – Oct 2026. Full series in one CSV download.
 
 **Limitation:** Transpacific only — no Asia→Europe lanes. Useful for historical trends and cross-checks but not for EU/UK destination port coverage.
 
@@ -54,11 +58,15 @@ The [UNCTADstat](https://unctadstat.unctad.org/) Trade and Transport dataset giv
 
 **Access:** CSV/Excel download from the UNCTADstat Data Hub portal. An API may exist but is undocumented. The exact bulk-download URL and whether it paginates needs a follow-up spike before implementation.
 
+**Temporal grain:** Annual, 2016 onward. Full history in one download.
+
 **Limitation:** Lagged by several years (structural baseline, not current spot rates). Country-to-country, not port-to-port. Best suited as the structural/regression layer.
 
 ### 1.4 Census import charges (existing)
 
 Already documented in [cost-calculator.md](./cost-calculator.md). `AIR_CHA_MO`, `VES_CHA_MO`, `GEN_CHA_MO` on the Census `hs` endpoint give freight charges per origin country × HS-10 × mode × month. Migration 0015, loader, and dbt models are built; the reload (step 3) is pending.
+
+**Temporal grain:** Monthly, matching the Census date range (currently 2022-01 onward).
 
 ### 1.5 Sources evaluated but not usable
 
@@ -70,12 +78,22 @@ Already documented in [cost-calculator.md](./cost-calculator.md). `AIR_CHA_MO`, 
 | **Xeneta XSI** | 8 corridors, daily, viewable at xsi.xeneta.com. Covers transatlantic and South America corridors WCI misses. No confirmed bulk download or free API. Worth revisiting if Xeneta opens data access. |
 | **OECD ITIC** | CIF–FOB margins, 200+ countries, HS-4, 1995–2022. No mode breakdown — total transport + insurance only. |
 | **BTS Drewry Excel** | Older `.xlsx` files hosted on bts.gov with WCI-sourced rates. BTS blocks automated download (403). The data.gov CSV above is the accessible version. |
+| **Freightos Terminal** | FBX dashboard. Free tier: 2 locked lanes, 30-day history, no export/API — worse than OilPriceAPI. Starter ($119/mo): 12 FBX corridors, 6 months, but export/API access unconfirmed at that tier. FBX is corridor-level, not port-to-port like WCI. The 4 extra corridors (transatlantic, Europe→South America) fill real gaps but not at a justifiable cost. Air cargo (FAX) is unique but $239/mo. |
 
 ### 1.6 Complementary sources for future consideration
 
 - **Xeneta XSI** corridors cover Far East → South America and transatlantic, which no free source currently covers. If bulk data becomes available, it fills the biggest gap.
 - **USDA agricultural freight rates** on data.gov: quarterly ocean rates for specific commodity routes (e.g., soybeans Brazil→Hamburg). Niche but free and citable.
 - **UNCTADstat LSCI/LSBCI** (Liner Shipping Connectivity Index): not rates, but a connectivity proxy that could weight the structural model.
+
+## 1.7 Temporal coverage summary
+
+| Source | Grain | Historical range | Accumulation strategy |
+|---|---|---|---|
+| OilPriceAPI WCI | Weekly | Latest only (free tier) | Build series by fetching weekly; each ingest is a new `raw` snapshot |
+| BTS container rates | Monthly | Jan 2019 – Oct 2026 | Full series in one download; re-fetch periodically for new months |
+| UNCTAD T&T | Annual | 2016 onward | Full history in one download; re-fetch when new year is published |
+| Census charges | Monthly | 2022-01 onward (configurable) | Already partitioned by month in `raw.census_hs` |
 
 ## 2. Proposed architecture
 
