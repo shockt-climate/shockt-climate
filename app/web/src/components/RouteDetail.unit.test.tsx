@@ -87,7 +87,7 @@ describe("RouteDetail", () => {
       />
     );
     expect(screen.getByText("#1")).toBeInTheDocument();
-    expect(screen.getByText(/535\.5 kg CO₂e/)).toBeInTheDocument();
+    expect(screen.getByText(/536 kg CO₂e/)).toBeInTheDocument();
   });
 
   it("renders all legs", () => {
@@ -120,7 +120,7 @@ describe("RouteDetail", () => {
         paths={new Map()}
       />
     );
-    expect(screen.getByText(/5\.4 t total/)).toBeInTheDocument();
+    expect(screen.getByText(/5,355 kg total/)).toBeInTheDocument();
   });
 
 

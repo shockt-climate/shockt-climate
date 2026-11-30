@@ -17,9 +17,7 @@ const LABELS: Record<RouteCategory, string> = {
 };
 
 function formatKg(value: number): string {
-  return value >= 1000
-    ? `${(value / 1000).toFixed(1)} t`
-    : `${value.toFixed(0)} kg`;
+  return `${Math.round(value).toLocaleString()} kg`;
 }
 
 function formatDuration(hours: number | null): string {

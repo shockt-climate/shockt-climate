@@ -12,9 +12,7 @@ interface Props {
 }
 
 export function formatKg(value: number): string {
-  return value >= 1000
-    ? `${(value / 1000).toFixed(1)} t`
-    : `${value.toFixed(1)} kg`;
+  return `${Math.round(value).toLocaleString()} kg`;
 }
 
 export function formatDuration(hours: number | null): string {

@@ -95,7 +95,7 @@ describe("ModeComparison", () => {
       <ModeComparison data={mockData} onFilterMode={vi.fn()} />
     );
     expect(screen.getByText("160 kg CO₂e/t")).toBeInTheDocument();
-    expect(screen.getByText("5.0 t CO₂e/t")).toBeInTheDocument();
+    expect(screen.getByText("5,000 kg CO₂e/t")).toBeInTheDocument();
   });
 
   it("calls onFilterMode when card is clicked", () => {

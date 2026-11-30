@@ -114,8 +114,8 @@ export function ClusteredRouteList({
               const [lo, hi] = cluster.emissions_range;
               const rangeLabel =
                 lo === hi
-                  ? `${lo.toFixed(1)} kg`
-                  : `${lo.toFixed(1)}–${hi.toFixed(1)} kg`;
+                  ? `${Math.round(lo).toLocaleString()} kg`
+                  : `${Math.round(lo).toLocaleString()}–${Math.round(hi).toLocaleString()} kg`;
 
               return (
                 <div

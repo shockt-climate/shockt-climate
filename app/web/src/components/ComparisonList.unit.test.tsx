@@ -61,8 +61,8 @@ describe("ComparisonList", () => {
       ],
     };
     render(<ComparisonList comparison={comparison} />);
-    expect(screen.getByText("160.0 kg CO₂e/t")).toBeInTheDocument();
-    expect(screen.getByText("200.0 kg CO₂e/t")).toBeInTheDocument();
+    expect(screen.getByText("160 kg CO₂e/t")).toBeInTheDocument();
+    expect(screen.getByText("200 kg CO₂e/t")).toBeInTheDocument();
     expect(screen.getByText(/\+40\.0/)).toBeInTheDocument();
   });
 
@@ -98,7 +98,7 @@ describe("ComparisonList", () => {
     expect(
       screen.getByText("Route not available under open")
     ).toBeInTheDocument();
-    expect(screen.getByText("200.0 kg CO₂e/t")).toBeInTheDocument();
+    expect(screen.getByText("200 kg CO₂e/t")).toBeInTheDocument();
   });
 
   it("shows empty message when no categories have entries", () => {

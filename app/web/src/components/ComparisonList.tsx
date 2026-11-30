@@ -16,9 +16,7 @@ const LABELS: Record<RouteCategory, string> = {
 };
 
 function formatKg(value: number): string {
-  return value >= 1000
-    ? `${(value / 1000).toFixed(1)} t`
-    : `${value.toFixed(1)} kg`;
+  return `${Math.round(value).toLocaleString()} kg`;
 }
 
 function DeltaBadge({ delta }: { delta: number }): JSX.Element {
