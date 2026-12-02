@@ -53,6 +53,12 @@ function fieldToDestNode(field: ParseQueryFieldResult): NodeResult {
   } as NodeResult;
 }
 
+const EXAMPLES = [
+  "Singapore to Texas",
+  "Bangladesh to Valencia",
+  "Taiwan to NY",
+];
+
 export function SearchBar({ onSubmit, loading }: Props): JSX.Element {
   const [originNode, setOriginNode] = useState<NodeResult | null>(null);
   const [destinationNode, setDestinationNode] = useState<NodeResult | null>(
@@ -187,6 +193,21 @@ export function SearchBar({ onSubmit, loading }: Props): JSX.Element {
           {parseError && (
             <span className="query-input-error">{parseError}</span>
           )}
+        </div>
+        <div className="example-chips">
+          <span className="example-chips-label">Try:</span>
+          {EXAMPLES.map((ex) => (
+            <button
+              key={ex}
+              type="button"
+              className="example-chip"
+              onClick={() => {
+                setQueryText(ex);
+              }}
+            >
+              {ex}
+            </button>
+          ))}
         </div>
       </div>
 

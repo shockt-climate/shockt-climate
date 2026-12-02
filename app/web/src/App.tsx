@@ -48,6 +48,12 @@ export function App(): JSX.Element {
 
   return (
     <div className="app">
+      <div className="preview-banner">
+        <strong>Early preview</strong> — route and port coverage is still
+        growing. Some origin/destination pairs may have limited result data for
+        now.
+      </div>
+
       <header className="app-header">
         <h1>ShockT Route Calculator</h1>
         <p>

@@ -58,6 +58,17 @@ body {
   padding: var(--gutter);
 }
 
+/* Preview banner */
+.preview-banner {
+  background: var(--color-primary);
+  color: #fff;
+  text-align: center;
+  padding: 0.4rem 1rem;
+  font-size: 0.8rem;
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+}
+
 .app-header {
   margin-bottom: 24px;
 }
@@ -125,6 +136,37 @@ body {
   color: var(--color-error);
   margin-top: 4px;
   display: block;
+}
+
+/* Example chips */
+.example-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.example-chips-label {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.example-chip {
+  padding: 2px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 0.75rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.example-chip:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
 }
 
 /* Structured inputs */
